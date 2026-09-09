@@ -465,21 +465,67 @@ function TechStackContent() {
 
 function ResumeContent() {
   return (
-    <div className="win-panel" style={{ textAlign: 'center', paddingTop: 24 }}>
-      <div style={{ fontFamily: 'var(--pixel)', fontSize: '1.4rem', color: '#000080', marginBottom: 12 }}>RESUME.pdf</div>
-      <div style={{ fontSize: '0.85rem', color: '#333', marginBottom: 16 }}>
-        {profile.name} - {profile.role}
+    <div className="win-panel" style={{ overflowY: 'auto', maxHeight: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottom: '1px solid var(--win-border-dark)', paddingBottom: 10 }}>
+        <div>
+          <div className="win-field-key" style={{ fontFamily: 'var(--pixel)', fontSize: '1.4rem' }}>{profile.name}</div>
+          <div className="win-field-val" style={{ fontSize: '0.85rem' }}>{profile.role}</div>
+        </div>
+        <a
+          href="/yash-kamble-resume.pdf"
+          download
+          className="project-link-btn"
+          style={{ fontSize: '0.9rem', padding: '6px 12px' }}
+        >
+          [ DOWNLOAD .PDF ]
+        </a>
       </div>
-      <a
-        href="/yash-kamble-resume.pdf"
-        download
-        className="project-link-btn"
-        style={{ fontSize: '1.1rem', padding: '6px 20px' }}
-      >
-        Download Resume (PDF)
-      </a>
-      <div style={{ fontSize: '0.75rem', color: '#808080', marginTop: 12 }}>
-        Replace public/yash-kamble-resume.pdf with your actual resume file.
+
+      <div className="win-section">
+        <div className="win-label">// SUMMARY</div>
+        <div className="win-field-val" style={{ fontSize: '0.85rem', lineHeight: 1.5 }}>
+          {profile.summary}
+        </div>
+      </div>
+
+      <div className="win-section">
+        <div className="win-label">// EDUCATION</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span className="win-field-key" style={{ fontWeight: 'bold' }}>{education.degree}</span>
+          <span className="win-field-val" style={{ fontSize: '0.8rem' }}>{education.duration}</span>
+        </div>
+        <div className="win-field">
+          <span className="win-field-val">{education.institution} - CGPA: {education.cgpa}</span>
+        </div>
+      </div>
+
+      <div className="win-section">
+        <div className="win-label">// EXPERIENCE</div>
+        {timeline.map((e) => (
+          <div key={e.id} style={{ marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <span className="win-field-key" style={{ fontWeight: 'bold' }}>{e.title}</span>
+              <span className="win-field-val" style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+                {e.date}
+              </span>
+            </div>
+            <div className="win-field-val" style={{ fontSize: '0.8rem', opacity: 0.9, marginBottom: 4 }}>
+              {e.organization} {e.duration ? `(${e.duration})` : ''}
+            </div>
+            <ul className="win-list-item" style={{ margin: '4px 0 0 16px', padding: 0, fontSize: '0.8rem' }}>
+              {e.contributions.map((c, i) => (
+                <li key={i} style={{ marginBottom: 4 }}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="win-section">
+        <div className="win-label">// SKILLS</div>
+        <div className="win-field-val" style={{ fontSize: '0.8rem' }}>
+          {skills.map(g => g.skills).flat().slice(0, 15).join(', ')}...
+        </div>
       </div>
     </div>
   );
@@ -739,6 +785,7 @@ function App() {
   const [theme, setTheme] = useState<ThemeId>('classic');
   const [wallpaper, setWallpaper] = useState<WallpaperId>('default');
   const [crtEnabled, setCrtEnabled] = useState(true);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   // Dragging state
   const dragRef = useRef<{ winId: string; offsetX: number; offsetY: number } | null>(null);
@@ -791,9 +838,11 @@ function App() {
     setWindows((prev) => prev.map((w) => w.id === id ? { ...w, zIndex: newZ } : w));
     setActiveWinId(id);
     setStartMenuOpen(false);
+    setContextMenu(null);
   }, [topZ]);
 
   const handleTaskbarClick = useCallback((id: string) => {
+    setContextMenu(null);
     setWindows((prev) => {
       const win = prev.find((w) => w.id === id);
       if (!win) return prev;
@@ -836,6 +885,11 @@ function App() {
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
     return () => { window.removeEventListener('mousemove', onMouseMove); window.removeEventListener('mouseup', onMouseUp); };
+  }, []);
+
+  const handleDesktopContextMenu = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setContextMenu({ x: e.clientX, y: e.clientY });
   }, []);
 
   const renderWindowContent = (id: string) => {
@@ -927,7 +981,11 @@ function App() {
       <div className="crt-overlay" />
 
       {/* Desktop area */}
-      <div className="desktop" onClick={() => { setStartMenuOpen(false); }}>
+      <div
+        className="desktop"
+        onClick={() => { setStartMenuOpen(false); setContextMenu(null); }}
+        onContextMenu={handleDesktopContextMenu}
+      >
         {/* Desktop Icons */}
         <div className="desktop-icons-grid">
           {DESKTOP_ICONS.map((ic) => (
@@ -1001,8 +1059,8 @@ function App() {
                 className="start-menu-item"
                 role="menuitem"
                 tabIndex={0}
-                onClick={() => openWindow(ic.id)}
-                onKeyDown={(e) => { if (e.key === 'Enter') openWindow(ic.id); }}
+                onClick={() => { openWindow(ic.id); setStartMenuOpen(false); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { openWindow(ic.id); setStartMenuOpen(false); } }}
               >
                 <span>[{ic.icon}]</span> {ic.label}
               </div>
@@ -1017,6 +1075,33 @@ function App() {
             >
               <span>[X]</span> Close Menu
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Context Menu */}
+      {contextMenu && (
+        <div
+          className="context-menu"
+          style={{
+            left: contextMenu.x,
+            top: contextMenu.y,
+            zIndex: topZ + 100
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="context-menu-item" onClick={() => window.location.reload()}>
+            Refresh
+          </div>
+          <div className="context-menu-separator" />
+          <div className="context-menu-item" onClick={() => { openWindow('terminal'); setContextMenu(null); }}>
+            Open Terminal
+          </div>
+          <div className="context-menu-item" onClick={() => { openWindow('mycomputer'); setContextMenu(null); }}>
+            Properties
+          </div>
+          <div className="context-menu-item" onClick={() => { openWindow('resume'); setContextMenu(null); }}>
+            Resume
           </div>
         </div>
       )}

@@ -1138,7 +1138,8 @@ body {
 [data-theme="matrix"] .retro-link { color: #00ff41; }
 [data-theme="matrix"] .badge-hackathon { background: #002200; color: #00ff41; border-color: #001a00; }
 [data-theme="matrix"] .badge-internship { background: #002200; color: #00ff41; border-color: #001a00; }
-[data-theme="matrix"] .desktop-icon-label { color: #00ff41; }
+[data-theme="matrix"] .desktop-icon-label,
+[data-theme="matrix"] .desktop-icon-img { color: #00ff41; text-shadow: none; }
 [data-theme="matrix"] .start-menu { background: #0a1a0a; }
 [data-theme="matrix"] .start-menu-sidebar { background: #003300; }
 [data-theme="matrix"] .start-menu-item { color: #00ff41; }
@@ -1195,7 +1196,8 @@ body {
 [data-theme="amber"] .retro-link { color: #ffb000; }
 [data-theme="amber"] .badge-hackathon,
 [data-theme="amber"] .badge-internship { background: #2a1a00; color: #ffb000; border-color: #1a0f00; }
-[data-theme="amber"] .desktop-icon-label { color: #ffb000; }
+[data-theme="amber"] .desktop-icon-label,
+[data-theme="amber"] .desktop-icon-img { color: #ffb000; text-shadow: none; }
 [data-theme="amber"] .start-menu { background: #1a1200; }
 [data-theme="amber"] .start-menu-sidebar { background: #3d2800; }
 [data-theme="amber"] .start-menu-item { color: #ffb000; }
@@ -1252,7 +1254,8 @@ body {
 [data-theme="cyberpunk"] .retro-link { color: #00ffff; }
 [data-theme="cyberpunk"] .badge-hackathon,
 [data-theme="cyberpunk"] .badge-internship { background: #2d004d; color: #e040fb; border-color: #1a0030; }
-[data-theme="cyberpunk"] .desktop-icon-label { color: #e040fb; }
+[data-theme="cyberpunk"] .desktop-icon-label,
+[data-theme="cyberpunk"] .desktop-icon-img { color: #e040fb; text-shadow: none; }
 [data-theme="cyberpunk"] .start-menu { background: #1a1028; }
 [data-theme="cyberpunk"] .start-menu-sidebar { background: #6b00b3; }
 [data-theme="cyberpunk"] .start-menu-item { color: #e040fb; }
@@ -1308,7 +1311,8 @@ body {
 [data-theme="hacker"] .retro-link { color: #33ff33; }
 [data-theme="hacker"] .badge-hackathon,
 [data-theme="hacker"] .badge-internship { background: #003300; color: #33ff33; border-color: #002200; }
-[data-theme="hacker"] .desktop-icon-label { color: #33ff33; }
+[data-theme="hacker"] .desktop-icon-label,
+[data-theme="hacker"] .desktop-icon-img { color: #33ff33; text-shadow: none; }
 [data-theme="hacker"] .start-menu { background: #001a00; }
 [data-theme="hacker"] .start-menu-sidebar { background: #004400; }
 [data-theme="hacker"] .start-menu-item { color: #33ff33; }
@@ -1386,3 +1390,58 @@ body {
     z-index: 1000;
   }
 }
+
+/* ============================
+   Context Menu
+   ============================ */
+.context-menu {
+  position: fixed;
+  background: var(--win-bg);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-darkest) var(--win-border-darkest) var(--win-border-light);
+  padding: 2px;
+  min-width: 150px;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+  font-family: var(--pixel);
+  font-size: 1.1rem;
+}
+
+.context-menu-item {
+  padding: 4px 12px;
+  cursor: pointer;
+  color: #000;
+}
+
+.context-menu-item:hover, .context-menu-item:focus {
+  background: var(--win-title-active);
+  color: var(--win-title-text);
+  outline: none;
+}
+
+.context-menu-separator {
+  height: 2px;
+  background: var(--win-border-dark);
+  border-bottom: 1px solid var(--win-border-light);
+  margin: 4px 2px;
+}
+
+/* Theme support for Context Menu */
+[data-theme="matrix"] .context-menu { background: #0a1a0a; border-color: #00aa2a #001a00 #001a00 #00aa2a; }
+[data-theme="matrix"] .context-menu-item { color: #00ff41; }
+[data-theme="matrix"] .context-menu-item:hover { background: #003300; color: #00ff41; }
+[data-theme="matrix"] .context-menu-separator { background: #003300; border-bottom: 1px solid #00aa2a; }
+
+[data-theme="amber"] .context-menu { background: #1a0f00; border-color: #ffb000 #3d2800 #3d2800 #ffb000; }
+[data-theme="amber"] .context-menu-item { color: #ffb000; }
+[data-theme="amber"] .context-menu-item:hover { background: #3d2800; color: #ffb000; }
+[data-theme="amber"] .context-menu-separator { background: #3d2800; border-bottom: 1px solid #ffb000; }
+
+[data-theme="cyberpunk"] .context-menu { background: #1a0030; border-color: #e040fb #2d004d #2d004d #e040fb; }
+[data-theme="cyberpunk"] .context-menu-item { color: #00ffff; }
+[data-theme="cyberpunk"] .context-menu-item:hover { background: #6b00b3; color: #e040fb; }
+[data-theme="cyberpunk"] .context-menu-separator { background: #6b00b3; border-bottom: 1px solid #e040fb; }
+
+[data-theme="hacker"] .context-menu { background: #001100; border-color: #33ff33 #002200 #002200 #33ff33; }
+[data-theme="hacker"] .context-menu-item { color: #33ff33; }
+[data-theme="hacker"] .context-menu-item:hover { background: #004400; color: #33ff33; }
+[data-theme="hacker"] .context-menu-separator { background: #004400; border-bottom: 1px solid #33ff33; }
