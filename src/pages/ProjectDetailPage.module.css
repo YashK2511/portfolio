@@ -1,0 +1,151 @@
+.backLink {
+  margin-bottom: 2rem;
+}
+
+.header {
+  margin-bottom: 3rem;
+}
+
+.meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.category {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--violet);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.statusBadge {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--lime);
+}
+
+.title {
+  margin-bottom: 0.5rem;
+}
+
+.tagline {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+}
+
+.section {
+  margin-bottom: 3rem;
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--cyan);
+}
+
+.text {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.evidenceBox {
+  background: var(--surface);
+  border-left: 4px solid var(--lime);
+  padding: 1.5rem;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.evidenceText {
+  color: var(--text);
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.listItem {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.listItem::before {
+  content: '--';
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+}
+
+.techTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.techTag {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  padding: 0.35rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+}
+
+.primaryButton {
+  padding: 0.875rem 2rem;
+  background: var(--cyan);
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.primaryButton:hover {
+  opacity: 0.9;
+  color: var(--ink);
+}
+
+.secondaryButton {
+  padding: 0.875rem 2rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.disabledButton {
+  padding: 0.875rem 2rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: not-allowed;
+  opacity: 0.6;
+}

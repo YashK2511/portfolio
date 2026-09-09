@@ -1,0 +1,137 @@
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.title {
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+
+.section {
+  margin-bottom: 3rem;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+
+.text {
+  color: var(--text-muted);
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+
+.educationCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+}
+
+.eduHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.degree {
+  font-size: 1.25rem;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.institution {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.duration {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.cgpaBadge {
+  display: inline-block;
+  background: var(--surface-raised);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.coursework {
+  margin-top: 1rem;
+}
+
+.courseworkTitle {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.courseworkTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.courseTag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--surface-raised);
+  border-radius: 12px;
+  color: var(--text-muted);
+}
+
+.skillsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.skillCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+}
+
+.skillGroupTitle {
+  font-size: 1rem;
+  color: var(--cyan);
+  margin-bottom: 1rem;
+}
+
+.skillTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skillTag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--surface-raised);
+  border-radius: 4px;
+  color: var(--text);
+}
