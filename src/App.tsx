@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { profile, education, skills, proofMetrics } from './content/profile';
 import { projects } from './content/projects';
 import { timeline } from './content/timeline';
+import { SnakeGame } from './components/games/SnakeGame';
+import { TetrisGame } from './components/games/TetrisGame';
 import './index.css';
 
 /* ============================
@@ -19,17 +21,18 @@ interface WindowState {
   minimized: boolean;
 }
 
-type WindowId = 'terminal' | 'projects' | 'about' | 'experience' | 'techstack' | 'resume' | 'contact' | 'mycomputer';
+type WindowId = 'terminal' | 'projects' | 'about' | 'experience' | 'techstack' | 'resume' | 'contact' | 'mycomputer' | 'games';
 
 const WINDOW_DEFS: Record<WindowId, { title: string; icon: string; defaultW: number; defaultH: number }> = {
-  mycomputer: { title: 'My Computer',      icon: 'PC', defaultW: 480, defaultH: 440 },
-  terminal:   { title: 'TERMINAL.exe',    icon: '>_', defaultW: 560, defaultH: 380 },
-  projects:   { title: 'PROJECTS/',       icon: '[]', defaultW: 520, defaultH: 420 },
-  about:      { title: 'ABOUT_ME.txt',    icon: 'i',  defaultW: 460, defaultH: 400 },
-  experience: { title: 'EXPERIENCE.log',  icon: '#',  defaultW: 500, defaultH: 420 },
-  techstack:  { title: 'TECH_STACK.cfg',  icon: '{}', defaultW: 440, defaultH: 380 },
-  resume:     { title: 'RESUME.pdf',      icon: 'CV', defaultW: 360, defaultH: 260 },
-  contact:    { title: 'CONTACT.exe',     icon: '@',  defaultW: 420, defaultH: 360 },
+  mycomputer: { title: 'My Computer', icon: 'PC', defaultW: 480, defaultH: 440 },
+  terminal: { title: 'TERMINAL.exe', icon: '>_', defaultW: 640, defaultH: 600 },
+  projects: { title: 'PROJECTS/', icon: '[]', defaultW: 520, defaultH: 420 },
+  about: { title: 'ABOUT_ME.txt', icon: 'i', defaultW: 460, defaultH: 400 },
+  experience: { title: 'EXPERIENCE.log', icon: '#', defaultW: 500, defaultH: 420 },
+  techstack: { title: 'TECH_STACK.cfg', icon: '{}', defaultW: 440, defaultH: 380 },
+  resume: { title: 'RESUME.pdf', icon: 'CV', defaultW: 480, defaultH: 620 },
+  contact: { title: 'CONTACT.exe', icon: '@', defaultW: 420, defaultH: 360 },
+  games: { title: 'GAMES/', icon: '🎮', defaultW: 600, defaultH: 640 },
 };
 
 type ThemeId = 'classic' | 'matrix' | 'amber' | 'cyberpunk' | 'hacker';
@@ -37,34 +40,134 @@ type WallpaperId = 'default' | 'matrix' | 'synthwave' | 'teal' | 'void' | 'stars
 
 interface ThemeDef { id: ThemeId; label: string; desktop: string; titlebar: string; text: string }
 const THEMES: ThemeDef[] = [
-  { id: 'classic',   label: 'Classic Win95',  desktop: '#000080', titlebar: '#000080', text: '#ffffff' },
-  { id: 'matrix',    label: 'Matrix',         desktop: '#000a00', titlebar: '#003300', text: '#00ff41' },
-  { id: 'amber',     label: 'Amber CRT',      desktop: '#1a0f00', titlebar: '#3d2800', text: '#ffb000' },
-  { id: 'cyberpunk', label: 'Cyberpunk',       desktop: '#1a0030', titlebar: '#6b00b3', text: '#e040fb' },
-  { id: 'hacker',    label: 'Hacker Green',    desktop: '#001100', titlebar: '#004400', text: '#33ff33' },
+  { id: 'classic', label: 'Classic Win95', desktop: '#000080', titlebar: '#000080', text: '#ffffff' },
+  { id: 'matrix', label: 'Matrix', desktop: '#000a00', titlebar: '#003300', text: '#00ff41' },
+  { id: 'amber', label: 'Amber CRT', desktop: '#1a0f00', titlebar: '#3d2800', text: '#ffb000' },
+  { id: 'cyberpunk', label: 'Cyberpunk', desktop: '#1a0030', titlebar: '#6b00b3', text: '#e040fb' },
+  { id: 'hacker', label: 'Hacker Green', desktop: '#001100', titlebar: '#004400', text: '#33ff33' },
 ];
 
 interface WallpaperDef { id: WallpaperId; label: string; preview: string }
 const WALLPAPERS: WallpaperDef[] = [
-  { id: 'default',   label: 'Classic Blue',   preview: '#000080' },
-  { id: 'matrix',    label: 'Matrix Rain',    preview: '#000a00' },
-  { id: 'synthwave', label: 'Synthwave',      preview: 'linear-gradient(180deg, #1a0030, #2d1b69)' },
-  { id: 'teal',      label: 'Win95 Teal',     preview: '#008080' },
-  { id: 'void',      label: 'Deep Void',      preview: '#0a0a0a' },
-  { id: 'stars',     label: 'Pixel Stars',    preview: '#0b0b2a' },
-  { id: 'amber',     label: 'Amber Mesh',     preview: '#1a0f00' },
+  { id: 'default', label: 'Classic Blue', preview: '#000080' },
+  { id: 'matrix', label: 'Matrix Rain', preview: '#000a00' },
+  { id: 'synthwave', label: 'Synthwave', preview: 'linear-gradient(180deg, #1a0030, #2d1b69)' },
+  { id: 'teal', label: 'Win95 Teal', preview: '#008080' },
+  { id: 'void', label: 'Deep Void', preview: '#0a0a0a' },
+  { id: 'stars', label: 'Pixel Stars', preview: '#0b0b2a' },
+  { id: 'amber', label: 'Amber Mesh', preview: '#1a0f00' },
 ];
 
 const DESKTOP_ICONS: { id: WindowId; label: string; icon: string }[] = [
-  { id: 'mycomputer', label: 'My Computer',    icon: 'PC' },
-  { id: 'terminal',   label: 'Terminal',       icon: '>_' },
-  { id: 'projects',   label: 'Projects',       icon: '[]' },
-  { id: 'about',      label: 'About Me',       icon: 'i'  },
-  { id: 'experience', label: 'Experience',      icon: '#'  },
-  { id: 'techstack',  label: 'Tech Stack',      icon: '{}' },
-  { id: 'resume',     label: 'Resume',          icon: 'CV' },
-  { id: 'contact',    label: 'Contact',         icon: '@'  },
+  { id: 'mycomputer', label: 'My Computer', icon: 'PC' },
+  { id: 'terminal', label: 'Terminal', icon: '>_' },
+  { id: 'projects', label: 'Projects', icon: '[]' },
+  { id: 'about', label: 'About Me', icon: 'i' },
+  { id: 'experience', label: 'Experience', icon: '#' },
+  { id: 'techstack', label: 'Tech Stack', icon: '{}' },
+  { id: 'resume', label: 'Resume', icon: 'CV' },
+  { id: 'contact', label: 'Contact', icon: '@' },
+  { id: 'games', label: 'Games', icon: '🎮' },
 ];
+
+/* ============================
+   Tips Popup Component
+   ============================ */
+const TIPS = [
+  "🎮 Try classic games! Start → Games → Snake or Tetris",
+  "💼 Need a developer? Contact Yash for opportunities!",
+  "📄 Download my resume from the Resume window",
+  "⌨️ Use the Terminal for quick navigation and info",
+  "🎨 Customize your desktop in My Computer → Themes",
+  "🖥️ Right-click desktop for quick actions",
+];
+
+function TipsPopup({ onClose }: { onClose: () => void }) {
+  const [currentTip, setCurrentTip] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTip((prev) => (prev + 1) % TIPS.length);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        bottom: 40,
+        right: 8,
+        width: 280,
+        background: '#ffffcc',
+        border: '2px solid #000',
+        boxShadow: '2px 2px 0 rgba(0,0,0,0.3)',
+        fontFamily: 'var(--pixel)',
+        zIndex: 9999,
+      }}
+    >
+      <div
+        style={{
+          background: '#000080',
+          color: '#fff',
+          padding: '4px 8px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontSize: '0.85rem',
+        }}
+      >
+        <span>💡 Tip of the Moment</span>
+        <button
+          onClick={onClose}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: '#fff',
+            cursor: 'pointer',
+            fontSize: '1rem',
+            padding: 0,
+            width: 16,
+            height: 16,
+          }}
+          aria-label="Close tips"
+          title="Close tips"
+        >
+          ×
+        </button>
+      </div>
+      <div style={{ padding: '12px', fontSize: '0.85rem', color: '#000', lineHeight: 1.5 }}>
+        {TIPS[currentTip]}
+      </div>
+      <div
+        style={{
+          padding: '4px 8px',
+          borderTop: '1px solid #ccc',
+          fontSize: '0.7rem',
+          color: '#666',
+          display: 'flex',
+          justifyContent: 'space-between',
+        }}
+      >
+        <span>Tip {currentTip + 1} of {TIPS.length}</span>
+        <button
+          onClick={() => setCurrentTip((prev) => (prev + 1) % TIPS.length)}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: '#000080',
+            cursor: 'pointer',
+            fontSize: '0.7rem',
+            padding: 0,
+            textDecoration: 'underline',
+          }}
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /* ============================
    Boot Screen
@@ -161,22 +264,29 @@ interface TermLine { type: 'prompt' | 'output' | 'accent' | 'error' | 'link'; te
 
 function buildNeofetch(): TermLine[] {
   return [
-    { type: 'accent', text: '         _____         ' },
-    { type: 'accent', text: '        |     |        yash@portfolio' },
-    { type: 'accent', text: '        | Y K |        ----------------' },
-    { type: 'accent', text: '        |_____|        OS: YashOS v1.0' },
-    { type: 'output', text: `                       Host: ${profile.location}` },
-    { type: 'output', text: `                       Role: ${profile.role}` },
-    { type: 'output', text: `                       CGPA: ${education.cgpa}` },
-    { type: 'output', text: `                       Projects: ${projects.length}` },
-    { type: 'output', text: `                       Skills: ${skills.reduce((a, g) => a + g.skills.length, 0)} loaded` },
-    { type: 'output', text: `                       Email: ${profile.email}` },
+    { type: 'accent', text: '                   yash@yashos' },
+    { type: 'accent', text: '                   -----------' },
+    { type: 'output', text: '       .--.        OS: YashOS v1.0' },
+    { type: 'output', text: '      |o_o |       Host: ' + profile.location },
+    { type: 'output', text: '      |:_/ |       Kernel: Neural Core' },
+    { type: 'output', text: '     //   \\ \\      Uptime: ' + education.duration },
+    { type: 'output', text: '    (|     | )     Shell: bash 5.1.16' },
+    { type: 'output', text: '   /\'\\_   _/`\\     Resolution: ' + education.cgpa + ' CGPA' },
+    { type: 'output', text: '   \\___)=(___/     DE: Portfolio Desktop' },
+    { type: 'output', text: '                   WM: YashWM' },
+    { type: 'output', text: '                   Theme: ' + (profile.role || 'Developer') },
+    { type: 'output', text: '                   Icons: ' + projects.length + ' Projects' },
+    { type: 'output', text: '                   Terminal: YashOS Terminal' },
+    { type: 'output', text: '                   CPU: ' + education.degree },
+    { type: 'output', text: '                   Memory: ' + skills.reduce((a, g) => a + g.skills.length, 0) + ' skills loaded' },
+    { type: 'output', text: '' },
+    { type: 'accent', text: '   ████████████████████████████' },
   ];
 }
 
 function runTerminalCommand(cmd: string): TermLine[] {
   const c = cmd.trim().toLowerCase();
-  if (c === '' ) return [];
+  if (c === '') return [];
   if (c === 'help') return [
     { type: 'accent', text: 'Available commands:' },
     { type: 'output', text: '  help        - Show this help' },
@@ -254,19 +364,57 @@ function runTerminalCommand(cmd: string): TermLine[] {
   return [{ type: 'error', text: `Command not found: ${cmd}. Type "help" for available commands.` }];
 }
 
+const INIT_CMD = 'sh ./init_portfolio.sh';
+
 function TerminalWindow() {
   const [history, setHistory] = useState<TermLine[]>([
-    { type: 'accent', text: 'YashOS Terminal v1.0' },
-    { type: 'output', text: `Welcome, ${profile.name}. Type "help" for commands.` },
+    ...buildNeofetch(),
     { type: 'output', text: '' },
   ]);
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
+  const [typingCmd, setTypingCmd] = useState('');
+  const [initDone, setInitDone] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'auto' }); }, [history]);
+  // Typing animation on mount
+  useEffect(() => {
+    let i = 0;
+    const type = () => {
+      i++;
+      setTypingCmd(INIT_CMD.slice(0, i));
+      if (i < INIT_CMD.length) {
+        setTimeout(type, 55);
+      } else {
+        // After typing finishes, show output lines sequentially
+        setTimeout(() => {
+          setHistory(prev => [...prev,
+            { type: 'prompt', text: `yash@portfolio:~$ ${INIT_CMD}` },
+          ]);
+          setTypingCmd('');
+          setTimeout(() => {
+            setHistory(prev => [...prev,
+              { type: 'accent', text: 'Portfolio initialized successfully! ✓' },
+            ]);
+            setTimeout(() => {
+              setHistory(prev => [...prev,
+                { type: 'output', text: '' },
+                { type: 'output', text: "Type 'help' for commands." },
+                { type: 'output', text: '' },
+              ]);
+              setInitDone(true);
+            }, 300);
+          }, 400);
+        }, 180);
+      }
+    };
+    const start = setTimeout(type, 600);
+    return () => clearTimeout(start);
+  }, []);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'auto' }); }, [history, typingCmd]);
 
   const submit = () => {
     const cmd = input.trim();
@@ -306,25 +454,34 @@ function TerminalWindow() {
           {line.type === 'prompt' && <span className="term-prompt">{line.text}</span>}
           {line.type === 'output' && <span className="term-output">{line.text}</span>}
           {line.type === 'accent' && <span className="term-accent">{line.text}</span>}
-          {line.type === 'error'  && <span className="term-error">{line.text}</span>}
+          {line.type === 'error' && <span className="term-error">{line.text}</span>}
           {line.type === 'link' && (
             <a className="term-link" href={line.href} target="_blank" rel="noreferrer">{line.text}</a>
           )}
         </span>
       ))}
-      <div className="term-input-row">
-        <span className="term-prompt">yash@portfolio:~$ </span>
-        <input
-          ref={inputRef}
-          className="term-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          spellCheck={false}
-          autoComplete="off"
-          aria-label="Terminal input"
-        />
-      </div>
+      {typingCmd && (
+        <div className="term-input-row">
+          <span className="term-prompt">yash@portfolio:~$ </span>
+          <span className="term-output">{typingCmd}</span>
+          <span className="cursor-blink" />
+        </div>
+      )}
+      {initDone && (
+        <div className="term-input-row">
+          <span className="term-prompt">yash@portfolio:~$ </span>
+          <input
+            ref={inputRef}
+            className="term-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            spellCheck={false}
+            autoComplete="off"
+            aria-label="Terminal input"
+          />
+        </div>
+      )}
       <div ref={bottomRef} />
     </div>
   );
@@ -571,6 +728,105 @@ function ContactContent() {
   );
 }
 
+function GamesContent() {
+  const [activeGame, setActiveGame] = useState<'menu' | 'snake' | 'tetris'>('menu');
+
+  if (activeGame === 'snake') {
+    return (
+      <div className="win-panel">
+        <button
+          onClick={() => setActiveGame('menu')}
+          style={{
+            marginBottom: '8px',
+            padding: '4px 8px',
+            fontFamily: 'var(--pixel)',
+            fontSize: '0.8rem',
+            background: '#c0c0c0',
+            border: '2px outset #fff',
+            cursor: 'pointer',
+          }}
+        >
+          ← Back to Games Menu
+        </button>
+        <SnakeGame />
+      </div>
+    );
+  }
+
+  if (activeGame === 'tetris') {
+    return (
+      <div className="win-panel">
+        <button
+          onClick={() => setActiveGame('menu')}
+          style={{
+            marginBottom: '8px',
+            padding: '4px 8px',
+            fontFamily: 'var(--pixel)',
+            fontSize: '0.8rem',
+            background: '#c0c0c0',
+            border: '2px outset #fff',
+            cursor: 'pointer',
+          }}
+        >
+          ← Back to Games Menu
+        </button>
+        <TetrisGame />
+      </div>
+    );
+  }
+
+  return (
+    <div className="win-panel">
+      <div className="win-label" style={{ marginBottom: 12 }}>GAMES/ - Classic Retro Games</div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div
+          onClick={() => setActiveGame('snake')}
+          style={{
+            padding: '16px',
+            background: '#c0c0c0',
+            border: '2px outset #fff',
+            cursor: 'pointer',
+            fontFamily: 'var(--pixel)',
+          }}
+          onMouseDown={(e) => (e.currentTarget.style.border = '2px inset #fff')}
+          onMouseUp={(e) => (e.currentTarget.style.border = '2px outset #fff')}
+          onMouseLeave={(e) => (e.currentTarget.style.border = '2px outset #fff')}
+        >
+          <div style={{ fontSize: '1.1rem', marginBottom: 4, color: '#000080' }}>🐍 SNAKE.exe</div>
+          <div style={{ fontSize: '0.8rem', color: '#555' }}>
+            Classic snake game. Eat food, grow longer, avoid hitting yourself!
+          </div>
+        </div>
+
+        <div
+          onClick={() => setActiveGame('tetris')}
+          style={{
+            padding: '16px',
+            background: '#c0c0c0',
+            border: '2px outset #fff',
+            cursor: 'pointer',
+            fontFamily: 'var(--pixel)',
+          }}
+          onMouseDown={(e) => (e.currentTarget.style.border = '2px inset #fff')}
+          onMouseUp={(e) => (e.currentTarget.style.border = '2px outset #fff')}
+          onMouseLeave={(e) => (e.currentTarget.style.border = '2px outset #fff')}
+        >
+          <div style={{ fontSize: '1.1rem', marginBottom: 4, color: '#000080' }}>🧱 TETRIS.exe</div>
+          <div style={{ fontSize: '0.8rem', color: '#555' }}>
+            Arrange falling blocks to clear lines. Rotate and stack strategically!
+          </div>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 16, fontSize: '0.75rem', color: '#666', borderTop: '1px solid #999', paddingTop: 8 }}>
+        <div>💡 Tip: Use arrow keys to control the games</div>
+        <div>Press SPACE to pause during gameplay</div>
+      </div>
+    </div>
+  );
+}
+
 /* ============================
    My Computer / Settings Panel
    ============================ */
@@ -786,6 +1042,7 @@ function App() {
   const [wallpaper, setWallpaper] = useState<WallpaperId>('default');
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [showTips, setShowTips] = useState(true);
 
   // Dragging state
   const dragRef = useRef<{ winId: string; offsetX: number; offsetY: number } | null>(null);
@@ -901,6 +1158,7 @@ function App() {
       case 'techstack': return <TechStackContent />;
       case 'resume': return <ResumeContent />;
       case 'contact': return <ContactContent />;
+      case 'games': return <GamesContent />;
       case 'mycomputer': return (
         <MyComputerContent
           theme={theme}
@@ -986,6 +1244,37 @@ function App() {
         onClick={() => { setStartMenuOpen(false); setContextMenu(null); }}
         onContextMenu={handleDesktopContextMenu}
       >
+        {/* Available to Work Indicator */}
+        <div
+          style={{
+            position: 'fixed',
+            top: 8,
+            right: 8,
+            background: '#c0c0c0',
+            border: '2px outset #fff',
+            padding: '6px 12px',
+            fontFamily: 'var(--pixel)',
+            fontSize: '0.85rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            zIndex: 1000,
+            boxShadow: '2px 2px 0 rgba(0,0,0,0.2)',
+          }}
+        >
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              background: '#00ff00',
+              boxShadow: '0 0 8px #00ff00',
+              animation: 'pulse 2s infinite',
+            }}
+          />
+          <span style={{ color: '#000' }}>Available to Work</span>
+        </div>
+
         {/* Desktop Icons */}
         <div className="desktop-icons-grid">
           {DESKTOP_ICONS.map((ic) => (
@@ -1105,6 +1394,9 @@ function App() {
           </div>
         </div>
       )}
+
+      {/* Tips Popup */}
+      {showTips && <TipsPopup onClose={() => setShowTips(false)} />}
     </div>
   );
 }

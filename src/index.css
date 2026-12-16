@@ -38,7 +38,7 @@
   --mono: 'JetBrains Mono', 'Courier New', monospace;
   --heading: 'Space Grotesk', system-ui, sans-serif;
 
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
 }
 
@@ -310,8 +310,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 72px;
+  gap: 3px;
+  width: 64px;
   cursor: pointer;
   padding: 4px;
   border: 1px solid transparent;
@@ -330,18 +330,18 @@ body {
 }
 
 .desktop-icon-img {
-  font-size: 2.5rem;
+  font-size: 2rem;
   line-height: 1;
 }
 
 .desktop-icon-label {
   font-family: var(--pixel);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: #fff;
   text-align: center;
   text-shadow: 1px 1px 0 #000;
   word-break: break-word;
-  max-width: 70px;
+  max-width: 62px;
   line-height: 1.2;
 }
 
@@ -946,138 +946,326 @@ body {
 }
 
 /* ============================
-   Wallpaper Backgrounds
+   Live Wallpaper Backgrounds
    ============================ */
 
-/* Matrix Digital Rain */
+/* --- Default Classic Blue: Slow drifting aurora blobs --- */
+.desktop::before,
+.desktop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.desktop::before {
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 30%, rgba(0, 60, 200, 0.4), transparent),
+    radial-gradient(ellipse 500px 350px at 80% 70%, rgba(0, 40, 180, 0.35), transparent),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(30, 0, 150, 0.25), transparent);
+  animation: auroraDefault 25s ease-in-out infinite alternate;
+}
+
+.desktop::after {
+  background:
+    radial-gradient(ellipse 350px 250px at 70% 20%, rgba(80, 80, 220, 0.2), transparent),
+    radial-gradient(ellipse 450px 300px at 30% 80%, rgba(0, 20, 160, 0.3), transparent);
+  animation: auroraDefault2 30s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDefault {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  33%  { transform: translate(5%, -3%) scale(1.05); opacity: 0.9; }
+  66%  { transform: translate(-3%, 5%) scale(0.95); opacity: 0.8; }
+  100% { transform: translate(2%, 2%) scale(1.02); opacity: 1; }
+}
+
+@keyframes auroraDefault2 {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  50%  { transform: translate(-4%, 3%) scale(1.08); opacity: 0.8; }
+  100% { transform: translate(3%, -2%) scale(0.96); opacity: 0.6; }
+}
+
+/* --- Matrix Digital Rain: Multi-layer scrolling rain --- */
 [data-wallpaper="matrix"] .desktop {
   background: #000a00;
 }
 [data-wallpaper="matrix"] .desktop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
   background-image:
     repeating-linear-gradient(
       90deg,
-      transparent,
-      transparent 18px,
-      rgba(0, 255, 65, 0.03) 18px,
-      rgba(0, 255, 65, 0.03) 19px
+      transparent, transparent 18px,
+      rgba(0, 255, 65, 0.04) 18px, rgba(0, 255, 65, 0.04) 19px
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(0, 255, 65, 0.04),
-      rgba(0, 255, 65, 0.04) 1px,
-      transparent 1px,
-      transparent 20px
+      rgba(0, 255, 65, 0.06), rgba(0, 255, 65, 0.06) 1px,
+      transparent 1px, transparent 20px
     );
-  pointer-events: none;
-  z-index: 0;
-  animation: matrixScroll 20s linear infinite;
+  animation: matrixRain 12s linear infinite;
 }
 
-@keyframes matrixScroll {
-  0% { background-position: 0 0; }
+[data-wallpaper="matrix"] .desktop::after {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent, transparent 36px,
+      rgba(0, 255, 65, 0.02) 36px, rgba(0, 255, 65, 0.02) 37px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 65, 0.03), rgba(0, 255, 65, 0.03) 1px,
+      transparent 1px, transparent 14px
+    );
+  animation: matrixRain2 8s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes matrixRain {
+  0%   { background-position: 0 0; }
   100% { background-position: 0 1000px; }
 }
-
-/* Retro Grid / Synthwave */
-[data-wallpaper="synthwave"] .desktop {
-  background: linear-gradient(180deg, #1a0030 0%, #2d1b69 40%, #e040fb22 70%, #000 100%);
+@keyframes matrixRain2 {
+  0%   { background-position: 10px 500px; }
+  100% { background-position: 10px -500px; }
 }
+
+/* Floating green glow for Matrix */
+[data-wallpaper="matrix"] .desktop {
+  box-shadow: inset 0 0 150px rgba(0, 255, 65, 0.05);
+  animation: matrixGlow 6s ease-in-out infinite alternate;
+}
+
+@keyframes matrixGlow {
+  0%   { box-shadow: inset 0 0 120px rgba(0, 255, 65, 0.03); }
+  100% { box-shadow: inset 0 0 200px rgba(0, 255, 65, 0.08); }
+}
+
+/* --- Synthwave: Retro grid with horizon glow + scrolling grid --- */
+[data-wallpaper="synthwave"] .desktop {
+  background: linear-gradient(180deg, #0d001a 0%, #1a0030 30%, #2d1b69 55%, #e040fb33 80%, #ff006620 100%);
+}
+
 [data-wallpaper="synthwave"] .desktop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
   background-image:
     repeating-linear-gradient(
       90deg,
-      rgba(224, 64, 251, 0.12),
-      rgba(224, 64, 251, 0.12) 1px,
-      transparent 1px,
-      transparent 60px
+      rgba(224, 64, 251, 0.12) 0px, rgba(224, 64, 251, 0.12) 1px,
+      transparent 1px, transparent 60px
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(224, 64, 251, 0.08),
-      rgba(224, 64, 251, 0.08) 1px,
-      transparent 1px,
-      transparent 60px
+      rgba(224, 64, 251, 0.1) 0px, rgba(224, 64, 251, 0.1) 1px,
+      transparent 1px, transparent 60px
     );
-  pointer-events: none;
-  z-index: 0;
-  perspective: 400px;
+  animation: synthGridScroll 20s linear infinite;
 }
 
-/* Windows Teal */
+[data-wallpaper="synthwave"] .desktop::after {
+  background:
+    radial-gradient(ellipse 100% 40px at 50% 75%, rgba(255, 0, 102, 0.5), transparent),
+    radial-gradient(ellipse 80% 30px at 50% 76%, rgba(224, 64, 251, 0.4), transparent);
+  animation: synthHorizonPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes synthGridScroll {
+  0%   { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+@keyframes synthHorizonPulse {
+  0%   { opacity: 0.6; transform: scaleX(0.95); }
+  100% { opacity: 1; transform: scaleX(1.05); }
+}
+
+/* --- Windows Teal: Floating diamond shimmer --- */
 [data-wallpaper="teal"] .desktop {
-  background: #008080;
+  background: linear-gradient(135deg, #006060, #008080, #00a0a0, #008080);
+  background-size: 400% 400%;
+  animation: tealShift 20s ease-in-out infinite;
 }
 
-/* Deep Void */
+[data-wallpaper="teal"] .desktop::before {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent, transparent 30px,
+      rgba(255, 255, 255, 0.03) 30px, rgba(255, 255, 255, 0.03) 31px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 30px,
+      rgba(255, 255, 255, 0.03) 30px, rgba(255, 255, 255, 0.03) 31px
+    );
+  animation: tealDiamondDrift 15s linear infinite;
+}
+
+[data-wallpaper="teal"] .desktop::after {
+  background:
+    radial-gradient(ellipse 300px 300px at 30% 40%, rgba(0, 200, 200, 0.15), transparent),
+    radial-gradient(ellipse 250px 250px at 70% 60%, rgba(0, 160, 160, 0.12), transparent);
+  animation: tealGlow 10s ease-in-out infinite alternate;
+}
+
+@keyframes tealShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes tealDiamondDrift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+@keyframes tealGlow {
+  0%   { opacity: 0.4; transform: scale(1); }
+  100% { opacity: 0.8; transform: scale(1.1); }
+}
+
+/* --- Deep Void: Drifting nebula clouds --- */
 [data-wallpaper="void"] .desktop {
-  background: #0a0a0a;
+  background: #050508;
 }
 
-/* Pixel Stars */
-[data-wallpaper="stars"] .desktop {
-  background: #0b0b2a;
+[data-wallpaper="void"] .desktop::before {
+  background:
+    radial-gradient(ellipse 500px 400px at 25% 35%, rgba(40, 0, 80, 0.3), transparent),
+    radial-gradient(ellipse 400px 350px at 75% 65%, rgba(0, 20, 60, 0.25), transparent),
+    radial-gradient(ellipse 350px 250px at 60% 20%, rgba(30, 0, 50, 0.2), transparent);
+  animation: voidNebula 30s ease-in-out infinite alternate;
 }
+
+[data-wallpaper="void"] .desktop::after {
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.4) 50%, transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.3) 50%, transparent),
+    radial-gradient(1px 1px at 45% 42%, rgba(255, 255, 255, 0.5) 50%, transparent),
+    radial-gradient(1px 1px at 62% 88%, rgba(255, 255, 255, 0.3) 50%, transparent),
+    radial-gradient(1px 1px at 78% 32%, rgba(255, 255, 255, 0.4) 50%, transparent),
+    radial-gradient(1px 1px at 92% 58%, rgba(255, 255, 255, 0.3) 50%, transparent),
+    radial-gradient(1px 1px at 35% 15%, rgba(255, 255, 255, 0.35) 50%, transparent),
+    radial-gradient(1px 1px at 85% 82%, rgba(255, 255, 255, 0.25) 50%, transparent);
+  animation: voidStarsDrift 40s linear infinite;
+}
+
+@keyframes voidNebula {
+  0%   { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.5; }
+  33%  { transform: translate(3%, -2%) scale(1.1) rotate(1deg); opacity: 0.7; }
+  66%  { transform: translate(-2%, 3%) scale(0.95) rotate(-1deg); opacity: 0.6; }
+  100% { transform: translate(1%, 1%) scale(1.05) rotate(0.5deg); opacity: 0.8; }
+}
+
+@keyframes voidStarsDrift {
+  0%   { transform: translate(0, 0); }
+  100% { transform: translate(-20px, -15px); }
+}
+
+/* --- Pixel Stars: Twinkling starfield with shooting stars --- */
+[data-wallpaper="stars"] .desktop {
+  background: radial-gradient(ellipse at 50% 50%, #0f0f3d, #0b0b2a, #050520);
+}
+
 [data-wallpaper="stars"] .desktop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
   background-image:
     radial-gradient(1px 1px at 10% 15%, #fff 50%, transparent 100%),
     radial-gradient(1px 1px at 25% 40%, #ccc 50%, transparent 100%),
-    radial-gradient(1px 1px at 45% 10%, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 45% 10%, #fff 50%, transparent 100%),
     radial-gradient(1px 1px at 60% 55%, #aaa 50%, transparent 100%),
-    radial-gradient(1px 1px at 75% 25%, #fff 50%, transparent 100%),
-    radial-gradient(1px 1px at 90% 70%, #ccc 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 75% 25%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 90% 70%, #ddd 50%, transparent 100%),
     radial-gradient(1px 1px at 15% 80%, #fff 50%, transparent 100%),
-    radial-gradient(1px 1px at 35% 65%, #aaa 50%, transparent 100%),
+    radial-gradient(1px 1px at 35% 65%, #bbb 50%, transparent 100%),
     radial-gradient(1px 1px at 55% 85%, #fff 50%, transparent 100%),
     radial-gradient(1px 1px at 80% 45%, #ccc 50%, transparent 100%),
     radial-gradient(1px 1px at 5% 50%, #fff 50%, transparent 100%),
-    radial-gradient(1px 1px at 95% 20%, #fff 50%, transparent 100%),
-    radial-gradient(2px 2px at 30% 30%, rgba(100,200,255,0.8) 50%, transparent 100%),
-    radial-gradient(2px 2px at 70% 60%, rgba(100,200,255,0.6) 50%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-  animation: twinkle 4s ease-in-out infinite alternate;
+    radial-gradient(1px 1px at 95% 20%, #eee 50%, transparent 100%),
+    radial-gradient(2px 2px at 30% 30%, rgba(100,200,255,0.9) 50%, transparent 100%),
+    radial-gradient(2px 2px at 70% 60%, rgba(100,200,255,0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 18% 55%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 42% 78%, #ccc 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 12%, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 65% 35%, rgba(200,180,255,0.8) 50%, transparent 100%);
+  animation: starsTwinkle 3s ease-in-out infinite alternate;
 }
 
-@keyframes twinkle {
-  0% { opacity: 0.8; }
-  100% { opacity: 1; }
+[data-wallpaper="stars"] .desktop::after {
+  background:
+    linear-gradient(225deg, transparent 45%, rgba(255, 255, 255, 0.8) 50%, transparent 50.5%) no-repeat,
+    linear-gradient(215deg, transparent 60%, rgba(180, 220, 255, 0.6) 65%, transparent 65.3%) no-repeat;
+  background-size: 200px 2px, 150px 1px;
+  background-position: 110% -10%, 110% -10%;
+  animation: shootingStar 8s ease-in-out infinite;
 }
 
-/* Amber Mesh */
+@keyframes starsTwinkle {
+  0%   { opacity: 0.7; transform: scale(1); }
+  30%  { opacity: 1; }
+  60%  { opacity: 0.8; transform: scale(1.002); }
+  100% { opacity: 0.95; transform: scale(1); }
+}
+
+@keyframes shootingStar {
+  0%   { background-position: 110% -10%, 120% -20%; opacity: 0; }
+  3%   { opacity: 1; }
+  8%   { background-position: -10% 60%, 120% -20%; opacity: 0; }
+  40%  { background-position: -10% 60%, 120% -20%; opacity: 0; }
+  43%  { opacity: 0.8; }
+  48%  { background-position: -10% 60%, -10% 70%; opacity: 0; }
+  100% { background-position: -10% 60%, -10% 70%; opacity: 0; }
+}
+
+/* --- Amber Mesh: Scanning line + pulsing grid --- */
 [data-wallpaper="amber"] .desktop {
-  background: #1a0f00;
+  background: linear-gradient(180deg, #1a0f00, #0d0800, #1a0f00);
+  background-size: 100% 200%;
+  animation: amberBreath 15s ease-in-out infinite;
 }
+
 [data-wallpaper="amber"] .desktop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(255, 176, 0, 0.06),
-      rgba(255, 176, 0, 0.06) 1px,
-      transparent 1px,
-      transparent 3px
+      rgba(255, 176, 0, 0.06), rgba(255, 176, 0, 0.06) 1px,
+      transparent 1px, transparent 3px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 176, 0, 0.04),
-      rgba(255, 176, 0, 0.04) 1px,
-      transparent 1px,
-      transparent 12px
+      rgba(255, 176, 0, 0.04), rgba(255, 176, 0, 0.04) 1px,
+      transparent 1px, transparent 12px
     );
-  pointer-events: none;
-  z-index: 0;
+  animation: amberMeshPulse 8s ease-in-out infinite alternate;
+}
+
+[data-wallpaper="amber"] .desktop::after {
+  background: linear-gradient(
+    0deg,
+    transparent 0%,
+    rgba(255, 176, 0, 0.08) 48%,
+    rgba(255, 200, 50, 0.15) 50%,
+    rgba(255, 176, 0, 0.08) 52%,
+    transparent 100%
+  );
+  background-size: 100% 200%;
+  animation: amberScanline 6s linear infinite;
+}
+
+@keyframes amberBreath {
+  0%   { background-position: 0 0%; }
+  50%  { background-position: 0 100%; }
+  100% { background-position: 0 0%; }
+}
+
+@keyframes amberMeshPulse {
+  0%   { opacity: 0.5; }
+  50%  { opacity: 0.9; }
+  100% { opacity: 0.6; }
+}
+
+@keyframes amberScanline {
+  0%   { background-position: 0 -100%; }
+  100% { background-position: 0 100%; }
 }
 
 /* ============================
@@ -1445,3 +1633,17 @@ body {
 [data-theme="hacker"] .context-menu-item { color: #33ff33; }
 [data-theme="hacker"] .context-menu-item:hover { background: #004400; color: #33ff33; }
 [data-theme="hacker"] .context-menu-separator { background: #004400; border-bottom: 1px solid #33ff33; }
+
+/* ============================
+   Pulse Animation
+   ============================ */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px #00ff00;
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 16px #00ff00;
+  }
+}
